@@ -930,6 +930,35 @@ def limit_remote_addr():
     # if client_ip not in allowed_ips:
     #     return jsonify({'error': 'アクセス拒否: ローカルホストのみアクセス可能です'}), 403
 
+@app.route('/api/export/json', methods=['GET'])
+def export_json():
+    """
+    スキャン結果をJSON形式でエクスポート
+
+    Returns:
+        JSON: スキャン結果（ダウンロード用）
+    """
+    from datetime import datetime
+    
+    # エクスポート用のデータ構造を作成
+    export_data = {
+        'scan_time': scan_status.get('last_scan_time', datetime.now().strftime('%Y-%m-%d %H:%M:%S')),
+        'total_hosts': len(scan_results),
+        'hosts': scan_results,
+        'port_scan_results': port_scan_results,
+        'export_timestamp': datetime.now().isoformat(),
+        'app_version': 'LocalNetScan v1.0'
+    }
+    
+    # ファイル名を生成（例: scan_results_2024-11-17_14-30-25.json）
+    filename = f"scan_results_{datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.json"
+    
+    # JSONレスポンスを返す（ダウンロード用ヘッダー付き）
+    response = jsonify(export_data)
+    response.headers['Content-Disposition'] = f'attachment; filename={filename}'
+    response.headers['Content-Type'] = 'application/json'
+    
+    return response
 
 if __name__ == '__main__':
     import socket
